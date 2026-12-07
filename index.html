@@ -806,8 +806,7 @@ async function buildPop(){
   const g=$('#popGrid');const cols=['#ff9f43','#54a0ff','#5f27cd','#ee5253','#10ac84','#ff6b9a'];
   for(let i=0;i<POP.length;i++){const p=POP[i];if(p.gen)p.img=await renderBanner(p.gen[0],p.gen[1],p.gen[2]||null);
     const d=document.createElement('div');d.className='pcard'+(p.hot?' hot':'');
-    const free=i%4===0;
-    d.innerHTML=`<div class="bn"><img src="${p.img}"></div><div class="ft"><span class="av" style="background:${cols[i%cols.length]}"></span><span class="nm">${p.u}</span><span class="send-pill${free?' free':''}">${free?'免费发':'发送·1V钻'}</span></div>`;
+    d.innerHTML=`<div class="bn"><img src="${p.img}"></div><div class="ft"><span class="av" style="background:${cols[i%cols.length]}"></span><span class="nm">${p.u}</span><span class="send-pill">发送·1V钻</span></div>`;
     d.querySelector('.send-pill').addEventListener('click',()=>{spend(1);toast('已消耗 1 V钻发送人气横幅<small>余额 '+S.vz+' V钻</small>',1700);setPanel(null);setTimeout(()=>flyBanner(p.img,true),300)});
     g.appendChild(d);}
 }
@@ -1902,7 +1901,10 @@ function guide(){
   else if(S.panel==='input'){el=$('#btnAI');tip='AI 共创';}
   else if(S.panel==='ai'){el=$('#goCreate');tip='去创作';}
   else if(ctl.classList.contains('show')){el=$('#btnEntry');tip='点这里开始';}
-  if(!el)return;el.classList.add('gd');
+  if(!el)return;
+  const scroller=el.closest('.ai-body');
+  if(scroller){const r=el.getBoundingClientRect(),clip=scroller.getBoundingClientRect();if(r.bottom<=clip.top||r.top>=clip.bottom)return;}
+  el.classList.add('gd');
   const moving=el.closest('.panel,#drawer');
   if(tip){requestAnimationFrame(()=>{if(tok!==gTok)return;
     if(moving&&getComputedStyle(moving).transform!=='none'){setTimeout(()=>{if(tok===gTok)guide()},380);return;}
@@ -1911,6 +1913,7 @@ function guide(){
     const x=(r.left+r.width/2-sr.left)/k,y=(r.top-sr.top)/k;t.style.left=(x-t.offsetWidth/2)+'px';
     let top=y-t.offsetHeight-9;if(top<4){top=(r.bottom-sr.top)/k+9;t.className='gd-tip down'}t.style.top=top+'px';tipEl=t;})}
 }
+$('#aiBody').addEventListener('scroll',guide,{passive:true});
 ctl.addEventListener('transitionend',guide);
 ['#pInput','#pAI','#drawer'].forEach(sel=>$(sel).addEventListener('transitionend',e=>{if(e.target===$(sel)&&e.propertyName==='transform')guide()}));
 
