@@ -1903,7 +1903,7 @@ function guide(){
   else if(ctl.classList.contains('show')){el=$('#btnEntry');tip='点这里开始';}
   if(!el)return;
   const scroller=el.closest('.ai-body');
-  if(scroller){const r=el.getBoundingClientRect(),clip=scroller.getBoundingClientRect();if(r.bottom<=clip.top||r.top>=clip.bottom)return;}
+  if(scroller){const r=el.getBoundingClientRect(),clip=scroller.getBoundingClientRect();if(r.top<clip.top||r.bottom>clip.bottom)return;}
   el.classList.add('gd');
   const moving=el.closest('.panel,#drawer');
   if(tip){requestAnimationFrame(()=>{if(tok!==gTok)return;
@@ -1911,7 +1911,14 @@ function guide(){
     const k=player.clientWidth/1080;const r=el.getBoundingClientRect(),sr=stage.getBoundingClientRect();
     const t=document.createElement('div');t.className='gd-tip up';t.textContent=tip;stage.appendChild(t);
     const x=(r.left+r.width/2-sr.left)/k,y=(r.top-sr.top)/k;t.style.left=(x-t.offsetWidth/2)+'px';
-    let top=y-t.offsetHeight-9;if(top<4){top=(r.bottom-sr.top)/k+9;t.className='gd-tip down'}t.style.top=top+'px';tipEl=t;})}
+    let top=y-t.offsetHeight-9;if(top<4){top=(r.bottom-sr.top)/k+9;t.className='gd-tip down'}t.style.top=top+'px';
+    // Hide as soon as any part of the hint (including its bob/arrow) reaches the scroll viewport edge.
+    if(scroller){
+      const clip=scroller.getBoundingClientRect();
+      const hintTop=sr.top+(top-3)*k,hintBottom=sr.top+(top+t.offsetHeight+5)*k;
+      if(hintTop<=clip.top||hintBottom>=clip.bottom){t.remove();el.classList.remove('gd');return;}
+    }
+    tipEl=t;})}
 }
 $('#aiBody').addEventListener('scroll',guide,{passive:true});
 ctl.addEventListener('transitionend',guide);
