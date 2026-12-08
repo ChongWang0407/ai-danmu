@@ -431,7 +431,7 @@ body{
     <div class="abs c-btn hit" id="btnPlay" style="left:88px;width:28px"><svg width="20" height="22" viewBox="0 0 20 22" id="icPlay"><rect x="3" y="2" width="3.6" height="18" rx="1.2" fill="#fff"/><rect x="13.4" y="2" width="3.6" height="18" rx="1.2" fill="#fff"/></svg></div>
     <div class="abs c-btn" style="left:142px;width:28px"><svg width="22" height="22" viewBox="0 0 22 22"><path d="M3 3.5v15l12-7.5z" fill="#fff"/><rect x="16" y="3" width="3.4" height="16" rx="1.2" fill="#fff"/></svg></div>
     <div class="abs c-btn" style="left:192px"><div class="dan">弹<svg width="13" height="13" viewBox="0 0 13 13"><circle cx="6.5" cy="6.5" r="6" fill="#ff5a1f" stroke="#000" stroke-opacity=".25"/><path d="M3.8 6.6l1.8 1.8 3.4-3.6" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg></div></div>
-    <div class="abs c-btn" style="left:248px"><div class="dan">弹<svg width="13" height="13" viewBox="0 0 13 13"><circle cx="6.5" cy="6.5" r="6" fill="#111"/><circle cx="6.5" cy="6.5" r="3.6" fill="none" stroke="#fff" stroke-width="1.4"/><circle cx="6.5" cy="6.5" r="1.2" fill="#fff"/></svg></div></div>
+    <button type="button" class="abs c-btn hit" id="btnSound" style="left:248px;width:28px;padding:0;border:0;background:transparent" aria-label="开启声音" title="开启声音" aria-pressed="false"><svg id="icSound" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"></svg></button>
     <div class="abs dm-entry hit" id="btnEntry">点我发弹幕~</div>
     <div class="abs c-txt" style="left:800px">倍速</div>
     <div class="abs c-txt" style="left:849px">芒臻</div>
@@ -627,6 +627,22 @@ bar.addEventListener('pointerup',()=>{dragging=false});
 bar.addEventListener('pointercancel',()=>{dragging=false});
 function togglePlay(){vid.paused?vid.play():vid.pause();}
 $('#btnPlay').addEventListener('click',e=>{e.stopPropagation();togglePlay()});
+/* ---------------- sound toggle ---------------- */
+function syncSound(){
+  const audible=!vid.muted&&vid.volume>0;
+  const label=audible?'关闭声音':'开启声音';
+  $('#btnSound').setAttribute('aria-label',label);$('#btnSound').title=label;
+  $('#btnSound').setAttribute('aria-pressed',String(audible));
+  $('#icSound').innerHTML='<path d="M3 9h4l5-4v14l-5-4H3z" fill="#fff"/>'+(audible?'<path d="M15 8a6 6 0 0 1 0 8m3-11a10 10 0 0 1 0 14" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>':'<path d="m16 9 5 6m0-6-5 6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/>');
+}
+$('#btnSound').addEventListener('click',e=>{
+  e.stopPropagation();
+  if(vid.muted||vid.volume===0){vid.volume=vid.volume||1;vid.muted=false;}else{vid.muted=true;}
+  syncSound();
+});
+vid.addEventListener('volumechange',syncSound);
+syncSound();
+
 /* 点击视频画面任意位置也能暂停/播放（控件、面板、抽屉区域除外） */
 function tapToPlay(e){
   if(e.target.closest('.hit,.c-btn,.c-txt,.bar,.dm-entry,.panel,.mycard'))return;
