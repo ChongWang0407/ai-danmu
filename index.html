@@ -607,9 +607,9 @@ function seekOriginal(t){vid.currentTime=(t-9+vid.duration)%vid.duration;}
   document.addEventListener('visibilitychange',startPlayback);
   document.addEventListener('click',e=>{
     if(e.target.closest('#btnSound')){needsSoundGesture=false;return;}
-    if(needsSoundGesture){needsSoundGesture=false;vid.muted=false;if(!started)startPlayback();}
+    if(needsSoundGesture){needsSoundGesture=false;e.soundUnlocked=true;vid.muted=false;vid.play().catch(()=>{});}
     else if(!started)startPlayback();
-  });
+  },true);
   vid.addEventListener('error',()=>{$('#loading span').textContent='视频加载失败，请刷新重试';});
   startPlayback();
 })();
@@ -652,6 +652,7 @@ syncSound();
 
 /* 点击视频画面任意位置也能暂停/播放（控件、面板、抽屉区域除外） */
 function tapToPlay(e){
+  if(e.soundUnlocked)return;
   if(e.target.closest('.hit,.c-btn,.c-txt,.bar,.dm-entry,.panel,.mycard'))return;
   e.stopPropagation();                               // 防止冒泡到父层重复切换
   if(S.panel||S.drawer)return;                       // 面板/抽屉打开时不切换
