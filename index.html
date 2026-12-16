@@ -589,18 +589,10 @@ function seekOriginal(t){vid.currentTime=(t-9+vid.duration)%vid.duration;}
 (()=>{
   let started=false,pending=false,needsSoundGesture=false,justUnlockedAt=0;
   vid.defaultMuted=false;vid.muted=false;vid.volume=1;vid.playsInline=true;
-  const soundPill=document.createElement('button');
-  soundPill.type='button';
-  soundPill.id='soundHint';
-  soundPill.textContent='🔊 轻点任意处开启声音';
-  soundPill.style.cssText='position:absolute;left:50%;bottom:136px;transform:translateX(-50%);z-index:45;padding:12px 24px;border-radius:999px;border:1px solid rgba(255,255,255,.28);background:rgba(15,18,28,.76);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);color:#fff;font-size:24px;font-weight:600;letter-spacing:.02em;cursor:pointer;display:none;align-items:center;gap:8px;box-shadow:0 8px 24px rgba(0,0,0,.32);transition:opacity .25s ease';
-  $('#vcard').appendChild(soundPill);
-  const showSoundHint=show=>{soundPill.style.display=show?'inline-flex':'none';};
   function unlockSound(e){
     if(!needsSoundGesture)return;
     needsSoundGesture=false;
     justUnlockedAt=performance.now();
-    showSoundHint(false);
     vid.volume=vid.volume||1;
     vid.muted=false;
     vid.play().catch(()=>{});
@@ -612,7 +604,7 @@ function seekOriginal(t){vid.currentTime=(t-9+vid.duration)%vid.duration;}
     pending=true;
     vid.defaultMuted=false;vid.muted=false;vid.volume=1;
     vid.play().then(()=>{
-      needsSoundGesture=false;showSoundHint(false);
+      needsSoundGesture=false;
       if(typeof syncSound==='function')syncSound();
     }).catch(async error=>{
       if(error.name==='NotAllowedError'&&!vid.muted){
@@ -620,7 +612,6 @@ function seekOriginal(t){vid.currentTime=(t-9+vid.duration)%vid.duration;}
         if(typeof syncSound==='function')syncSound();
         try{
           await vid.play();
-          showSoundHint(true);
         }catch(fallbackError){if(fallbackError.name!=='NotAllowedError'&&fallbackError.name!=='AbortError')console.warn('Video startup:',fallbackError);}
       }else if(error.name!=='AbortError'&&error.name!=='NotAllowedError')console.warn('Video startup:',error);
     }).finally(()=>{pending=false;});
@@ -630,18 +621,18 @@ function seekOriginal(t){vid.currentTime=(t-9+vid.duration)%vid.duration;}
     if(!started){vid.dataset.startupMs=Math.round(performance.now());vid.dataset.startupOriginalTime=originalTime().toFixed(3);}
     started=true;$('#loading').style.opacity=0;
   });
-  vid.addEventListener('volumechange',()=>{if(!vid.muted&&vid.volume>0){needsSoundGesture=false;showSoundHint(false);}});
+  vid.addEventListener('volumechange',()=>{if(!vid.muted&&vid.volume>0){needsSoundGesture=false;}});
   document.addEventListener('visibilitychange',startPlayback);
-  ['pointerdown','touchstart','keydown'].forEach(evt=>{
+  ['pointerdown','mousedown','touchstart','keydown'].forEach(evt=>{
     document.addEventListener(evt,e=>{
-      if(e.target&&e.target.closest&&e.target.closest('#btnSound')){needsSoundGesture=false;showSoundHint(false);return;}
+      if(e.target&&e.target.closest&&e.target.closest('#btnSound')){needsSoundGesture=false;return;}
       if(needsSoundGesture)unlockSound(e);
       else if(!started)startPlayback();
     },true);
   });
   document.addEventListener('click',e=>{
     if(performance.now()-justUnlockedAt<450){e.soundUnlocked=true;return;}
-    if(e.target.closest('#btnSound')){needsSoundGesture=false;showSoundHint(false);return;}
+    if(e.target.closest('#btnSound')){needsSoundGesture=false;return;}
     if(needsSoundGesture)unlockSound(e);
     else if(!started)startPlayback();
   },true);
