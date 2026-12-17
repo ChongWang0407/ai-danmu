@@ -636,7 +636,18 @@ function seekOriginal(t){vid.currentTime=(t-9+vid.duration)%vid.duration;}
     if(needsSoundGesture)unlockSound(e);
     else if(!started)startPlayback();
   },true);
-  vid.addEventListener('error',()=>{$('#loading span').textContent='视频加载失败，请刷新重试';});
+  let _vidRetry=0;
+  vid.addEventListener('error',()=>{
+    if(_vidRetry<3){
+      _vidRetry++;
+      const sp=$('#loading span');
+      if(sp)sp.textContent='视频重连中 ('+_vidRetry+'/3)…';
+      setTimeout(()=>{vid.src='video-start9.mp4?r='+Date.now();vid.load();startPlayback();},800*_vidRetry);
+    }else{
+      const sp=$('#loading span');
+      if(sp)sp.textContent='视频加载失败，请刷新重试';
+    }
+  });
   startPlayback();
 })();
 
