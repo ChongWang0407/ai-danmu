@@ -365,6 +365,61 @@ body{
 .gd-tip.up::after{top:100%;border-top-color:#ff6a0a}
 .gd-tip.down::after{bottom:100%;border-bottom-color:#ff7a14}
 @keyframes bob{0%,100%{translate:0 0}50%{translate:0 -3px}}
+/* 强化「点我发弹幕~」初始入口引导，避开橙色进度条并大幅提升对比度 */
+#btnEntry.gd{
+  background:rgba(36,24,16,.90)!important;
+  color:#fff!important;
+  font-weight:700;
+  box-shadow:inset 0 0 0 1.5px rgba(255,212,128,.9),0 0 20px rgba(255,130,20,.65);
+}
+#btnEntry.gd::before{
+  content:"";position:absolute;inset:-4px;border-radius:inherit;pointer-events:none;
+  border:2.5px solid rgba(255,200,90,.92);
+  animation:entryRipple 1.45s cubic-bezier(.16,.84,.44,1) infinite;
+}
+#btnEntry.gd::after{
+  inset:-5px;
+  box-shadow:0 0 0 2.5px #ffbe3d,0 0 22px 6px rgba(255,118,20,.82);
+  animation:entryGlow 1.15s ease-in-out infinite;
+}
+.gd-tip.is-entry{
+  pointer-events:auto;cursor:pointer;overflow:visible;
+  background:linear-gradient(135deg,#ffd166 0%,#ff6a00 52%,#ff2e7a 100%);
+  color:#fff;font-size:15px;font-weight:800;letter-spacing:.6px;
+  padding:7px 16px;
+  border:2px solid rgba(255,255,255,.96);
+  text-shadow:0 1px 4px rgba(120,20,0,.45);
+  box-shadow:0 8px 24px rgba(0,0,0,.62),0 0 24px 4px rgba(255,110,30,.78);
+  animation:entryBob 1.05s cubic-bezier(.45,0,.55,1) infinite;
+}
+.gd-tip.is-entry::before{
+  content:"";position:absolute;inset:-4px;border-radius:999px;pointer-events:none;
+  border:2px solid rgba(255,214,102,.78);
+  animation:entryTipPulse 1.5s cubic-bezier(.16,.84,.44,1) infinite;
+}
+.gd-tip.is-entry.up::after{
+  top:calc(100% + 1px);margin-left:-7px;border-width:7px;
+  border-top-color:#fff;
+  filter:drop-shadow(0 2px 3px rgba(0,0,0,.45));
+}
+@keyframes entryRipple{
+  0%{opacity:.9;transform:scale(1,1)}
+  80%{opacity:0;transform:scale(1.16,1.62)}
+  100%{opacity:0;transform:scale(1.16,1.62)}
+}
+@keyframes entryGlow{
+  0%,100%{opacity:.68;transform:scale(.99)}
+  50%{opacity:1;transform:scale(1.03)}
+}
+@keyframes entryBob{
+  0%,100%{translate:0 0;transform:scale(1)}
+  45%{translate:0 -6px;transform:scale(1.045)}
+}
+@keyframes entryTipPulse{
+  0%{opacity:.85;transform:scale(.98)}
+  75%{opacity:0;transform:scale(1.22,1.55)}
+  100%{opacity:0;transform:scale(1.22,1.55)}
+}
 
 #loading{position:absolute;inset:0;z-index:2;display:flex;align-items:flex-end;justify-content:center;padding-bottom:30px;pointer-events:none;transition:opacity .4s}
 #loading span{font-size:13px;color:#fff;background:rgba(0,0,0,.5);padding:6px 14px;border-radius:999px}
@@ -767,6 +822,7 @@ function seekOriginal(t){vid.currentTime=(t-9+vid.duration)%vid.duration;}
     if(!coverDismissed){
       coverDismissed=true;
       if(startCover)startCover.classList.add('is-hidden');
+      setTimeout(()=>{if(typeof window.__showEntryHint==='function')window.__showEntryHint();},320);
     }
     needsSoundGesture=false;
     justUnlockedAt=performance.now();
@@ -892,7 +948,13 @@ function showCtl(){if(S.panel||S.drawer)return;if(!ctl.classList.contains('show'
 player.addEventListener('mouseenter',()=>{overPlayer=true;clearTimeout(hideT);showCtl()});
 player.addEventListener('mousemove',()=>{clearTimeout(hideT);showCtl()});
 player.addEventListener('mouseleave',()=>{overPlayer=false;clearTimeout(hideT);ctl.classList.remove('show');guide()});
-setTimeout(()=>{if(!overPlayer&&!S.panel&&!S.drawer){showCtl();hideT=setTimeout(()=>{ctl.classList.remove('show');guide()},4500)}},600);
+window.__showEntryHint=function(){
+  if(S.panel||S.drawer||S.flowDone)return;
+  showCtl();guide();
+  clearTimeout(hideT);
+  if(!overPlayer){hideT=setTimeout(()=>{if(!overPlayer&&!S.panel&&!S.drawer){ctl.classList.remove('show');guide()}},8000);}
+};
+setTimeout(()=>{const sc=$('#startCover');if((!sc||sc.classList.contains('is-hidden'))&&!overPlayer&&!S.panel&&!S.drawer){window.__showEntryHint()}},600);
 
 /* ---------------- panels ---------------- */
 function setPanel(p){
@@ -2125,6 +2187,8 @@ function guide(){
   const tok=++gTok;
   document.querySelectorAll('.gd').forEach(e=>e.classList.remove('gd'));document.querySelectorAll('.gd-tip').forEach(e=>e.remove());tipEl=null;
   if(S.flowDone)return;
+  const _sc=$('#startCover');
+  if(_sc&&!_sc.classList.contains('is-hidden'))return;
   let el=null,tip='',dir='up';
   const open=id=>$(id).classList.contains('on');
   if(open('#picker')){const sel=$('#picker .pk-tile.sel');el=sel?$('#pkOk'):$('#picker .pk-tile');tip=sel?'确认选择':'选择演示素材';}
@@ -2137,7 +2201,7 @@ function guide(){
   }
   else if(S.panel==='input'){el=$('#btnAI');tip='AI 共创';}
   else if(S.panel==='ai'){el=$('#goCreate');tip='去创作';}
-  else if(ctl.classList.contains('show')){el=$('#btnEntry');tip='点这里开始';}
+  else if(ctl.classList.contains('show')){el=$('#btnEntry');tip='👇 点这里开始';}
   if(!el)return;
   const scroller=el.closest('.ai-body');
   if(scroller){const r=el.getBoundingClientRect(),clip=scroller.getBoundingClientRect();if(r.top<clip.top||r.bottom>clip.bottom)return;}
@@ -2146,9 +2210,12 @@ function guide(){
   if(tip){requestAnimationFrame(()=>{if(tok!==gTok)return;
     if(moving&&getComputedStyle(moving).transform!=='none'){setTimeout(()=>{if(tok===gTok)guide()},380);return;}
     const k=player.clientWidth/1080;const r=el.getBoundingClientRect(),sr=stage.getBoundingClientRect();
-    const t=document.createElement('div');t.className='gd-tip up';t.textContent=tip;stage.appendChild(t);
+    const isEntry=el.id==='btnEntry';
+    const t=document.createElement('div');t.className='gd-tip up'+(isEntry?' is-entry':'');t.textContent=tip;
+    if(isEntry){t.addEventListener('click',e=>{e.stopPropagation();setPanel('input');});}
+    stage.appendChild(t);
     const x=(r.left+r.width/2-sr.left)/k,y=(r.top-sr.top)/k;t.style.left=(x-t.offsetWidth/2)+'px';
-    let top=y-t.offsetHeight-9;if(top<4){top=(r.bottom-sr.top)/k+9;t.className='gd-tip down'}t.style.top=top+'px';
+    let top=y-t.offsetHeight-(isEntry?34:9);if(top<4){top=(r.bottom-sr.top)/k+9;t.className='gd-tip down'+(isEntry?' is-entry':'')}t.style.top=top+'px';
     // Hide as soon as any part of the hint (including its bob/arrow) reaches the scroll viewport edge.
     if(scroller){
       const clip=scroller.getBoundingClientRect();
