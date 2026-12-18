@@ -368,6 +368,134 @@ body{
 
 #loading{position:absolute;inset:0;z-index:2;display:flex;align-items:flex-end;justify-content:center;padding-bottom:30px;pointer-events:none;transition:opacity .4s}
 #loading span{font-size:13px;color:#fff;background:rgba(0,0,0,.5);padding:6px 14px;border-radius:999px}
+
+/* ---------- 专属封面大播放键（AI 横幅弹幕 · 流光舞台胶囊） ---------- */
+#startCover{
+  position:absolute;inset:0;z-index:25;overflow:hidden;
+  display:flex;align-items:center;justify-content:center;
+  background:
+    radial-gradient(ellipse 68% 72% at 50% 50%, rgba(18,12,24,.18) 0%, rgba(12,10,18,.52) 100%),
+    linear-gradient(120deg, rgba(255,112,30,.12) 0%, rgba(16,14,26,.22) 50%, rgba(255,46,122,.12) 100%);
+  cursor:pointer;
+  transition:opacity .4s cubic-bezier(.22,1,.36,1), filter .4s ease, visibility .4s ease;
+}
+#startCover.is-hidden{
+  opacity:0;filter:blur(8px);visibility:hidden;pointer-events:none;
+}
+.dm-ribbon{
+  position:absolute;height:14px;border-radius:999px;pointer-events:none;
+  opacity:.24;filter:blur(1px);
+  animation:dmRibbonGlide 11s linear infinite;
+}
+.dm-ribbon.r1{
+  top:148px;left:108%;width:168px;
+  background:linear-gradient(90deg,transparent,rgba(255,196,86,.85) 35%,rgba(255,106,0,.8) 75%,transparent);
+  animation-duration:9.5s;animation-delay:-3s;
+}
+.dm-ribbon.r2{
+  bottom:142px;left:108%;width:210px;
+  background:linear-gradient(90deg,transparent,rgba(255,82,148,.85) 35%,rgba(255,168,68,.8) 75%,transparent);
+  animation-duration:12s;animation-delay:-7.5s;
+}
+.dm-play-banner{
+  position:relative;isolation:isolate;overflow:hidden;
+  display:inline-flex;align-items:center;gap:18px;
+  padding:13px 26px 13px 15px;
+  border-radius:999px;
+  background:rgba(16,15,24,.70);
+  backdrop-filter:blur(18px) saturate(145%);
+  -webkit-backdrop-filter:blur(18px) saturate(145%);
+  border:1.5px solid rgba(255,196,120,.48);
+  box-shadow:
+    0 18px 48px rgba(8,6,16,.48),
+    0 0 28px rgba(255,106,0,.22),
+    inset 0 1px 0 rgba(255,255,255,.3);
+  color:#fff;text-align:left;cursor:pointer;
+  transition:transform .28s cubic-bezier(.22,1,.36,1), box-shadow .28s ease, border-color .28s ease, background-color .28s ease;
+}
+.dm-play-banner::after{
+  content:"";position:absolute;top:-20%;left:-60%;width:42%;height:140%;
+  background:linear-gradient(105deg,transparent 0%,rgba(255,255,255,.18) 50%,transparent 100%);
+  transform:skewX(-18deg);pointer-events:none;
+  animation:dmSweep 3.4s cubic-bezier(.4,0,.2,1) infinite;
+}
+#startCover:hover .dm-play-banner{
+  transform:translateY(-4px) scale(1.035);
+  background:rgba(20,18,30,.80);
+  border-color:rgba(255,176,96,.82);
+  box-shadow:0 24px 56px rgba(8,6,16,.56), 0 0 38px rgba(255,96,48,.36), inset 0 1px 0 rgba(255,255,255,.4);
+}
+#startCover:active .dm-play-banner{
+  transform:translateY(0) scale(.96);
+  transition-duration:.1s;
+}
+#startCover.is-hidden .dm-play-banner{
+  transform:scale(1.09);
+}
+.dm-play-core{
+  position:relative;flex-shrink:0;
+  width:60px;height:60px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  background:linear-gradient(135deg,#ffd166 0%,#ff6a00 54%,#ff2e7a 100%);
+  box-shadow:0 8px 24px rgba(255,82,58,.52), inset 0 2px 3px rgba(255,255,255,.55);
+}
+.dm-play-core::before{
+  content:"";position:absolute;inset:-6px;border-radius:50%;
+  border:2px solid rgba(255,168,76,.6);
+  animation:dmCorePulse 1.95s cubic-bezier(.16,.84,.44,1) infinite;
+}
+.dm-play-core svg{
+  width:26px;height:26px;margin-left:3px;
+  filter:drop-shadow(0 2px 4px rgba(140,20,40,.35));
+  transition:transform .24s cubic-bezier(.22,1,.36,1);
+}
+#startCover:hover .dm-play-core svg{transform:scale(1.1) translateX(1px)}
+.dm-play-meta{display:flex;flex-direction:column;gap:4px}
+.dm-play-title{
+  font-size:23px;font-weight:800;letter-spacing:.7px;line-height:1.15;
+  color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.32);
+}
+.dm-play-sub{
+  display:flex;align-items:center;gap:8px;
+  font-size:13.5px;font-weight:500;letter-spacing:.3px;
+  color:rgba(255,232,216,.92);
+}
+.dm-eq{display:inline-flex;align-items:flex-end;gap:2.5px;height:12px}
+.dm-eq i{
+  display:block;width:2.5px;border-radius:2px;
+  background:linear-gradient(180deg,#ffd166,#ff4d88);
+  animation:dmEq .9s ease-in-out infinite;
+}
+.dm-eq i:nth-child(1){height:5px;animation-delay:0s}
+.dm-eq i:nth-child(2){height:12px;animation-delay:.18s}
+.dm-eq i:nth-child(3){height:8px;animation-delay:.36s}
+.dm-eq i:nth-child(4){height:10px;animation-delay:.54s}
+.dm-play-spark{
+  width:22px;height:22px;margin-left:2px;color:#ffd166;flex-shrink:0;
+  animation:dmSpark 2.1s ease-in-out infinite;
+}
+@keyframes dmRibbonGlide{
+  0%{transform:translateX(0)}
+  100%{transform:translateX(-1460px)}
+}
+@keyframes dmSweep{
+  0%,58%{left:-60%;opacity:0}
+  65%{opacity:1}
+  100%{left:125%;opacity:0}
+}
+@keyframes dmCorePulse{
+  0%{opacity:.78;transform:scale(.96)}
+  75%{opacity:0;transform:scale(1.28)}
+  100%{opacity:0;transform:scale(1.28)}
+}
+@keyframes dmEq{
+  0%,100%{transform:scaleY(.4)}
+  50%{transform:scaleY(1.08)}
+}
+@keyframes dmSpark{
+  0%,100%{transform:scale(1) rotate(0deg);opacity:.88}
+  50%{transform:scale(1.2) rotate(18deg);opacity:1}
+}
 </style>
 </head>
 <body>
@@ -401,7 +529,24 @@ body{
       </div>
     </div>
   </div>
-  <div id="loading"><span>视频加载中…</span></div>
+  <div id="loading" style="opacity:0"><span>视频加载中…</span></div>
+  <div id="startCover" role="button" tabindex="0" aria-label="开启 AI 弹幕舞台演示（含原声）">
+    <span class="dm-ribbon r1" aria-hidden="true"></span>
+    <span class="dm-ribbon r2" aria-hidden="true"></span>
+    <button class="dm-play-banner" type="button" tabindex="-1">
+      <span class="dm-play-core" aria-hidden="true">
+        <svg viewBox="0 0 28 28" fill="none"><path d="M9.6 6.4C8.1 5.5 6.2 6.6 6.2 8.3v11.4c0 1.7 1.9 2.8 3.4 1.9l9.9-5.7c1.5-.9 1.5-3 0-3.8L9.6 6.4Z" fill="#fff"/></svg>
+      </span>
+      <span class="dm-play-meta">
+        <span class="dm-play-title">开启 AI 弹幕舞台</span>
+        <span class="dm-play-sub">
+          <span class="dm-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          含舞台原声 · 点击体验共创
+        </span>
+      </span>
+      <svg class="dm-play-spark" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2l2.1 6.9L21 11l-6.9 2.1L12 20l-2.1-6.9L3 11l6.9-2.1L12 2zm7.5 13l.9 2.6 2.6.9-2.6.9-.9 2.6-.9-2.6-2.6-.9 2.6-.9.9-2.6z"/></svg>
+    </button>
+  </div>
   <div id="fly"></div>
 
   <!-- ============ hover controls ============ -->
@@ -616,25 +761,58 @@ function seekOriginal(t){vid.currentTime=(t-9+vid.duration)%vid.duration;}
       }else if(error.name!=='AbortError'&&error.name!=='NotAllowedError')console.warn('Video startup:',error);
     }).finally(()=>{pending=false;});
   }
-  vid.addEventListener('canplay',startPlayback);
+  const startCover=$('#startCover');
+  let coverDismissed=false;
+  function dismissCoverAndPlay(){
+    if(!coverDismissed){
+      coverDismissed=true;
+      if(startCover)startCover.classList.add('is-hidden');
+    }
+    needsSoundGesture=false;
+    justUnlockedAt=performance.now();
+    vid.defaultMuted=false;vid.muted=false;vid.volume=1;
+    if(vid.readyState<2)$('#loading').style.opacity=1;
+    vid.play().then(()=>{
+      if(typeof syncSound==='function')syncSound();
+    }).catch(()=>startPlayback());
+  }
+  if(startCover){
+    startCover.addEventListener('click',e=>{
+      e.stopPropagation();
+      e.soundUnlocked=true;
+      dismissCoverAndPlay();
+    });
+    startCover.addEventListener('keydown',e=>{
+      if(e.key==='Enter'||e.key===' '){
+        e.preventDefault();
+        dismissCoverAndPlay();
+      }
+    });
+  }
+  vid.addEventListener('waiting',()=>{if(coverDismissed)$('#loading').style.opacity=1;});
+  vid.addEventListener('canplay',()=>{$('#loading').style.opacity=0;if(coverDismissed&&!started)startPlayback();});
   vid.addEventListener('playing',()=>{
     if(!started){vid.dataset.startupMs=Math.round(performance.now());vid.dataset.startupOriginalTime=originalTime().toFixed(3);}
-    started=true;$('#loading').style.opacity=0;
+    started=true;coverDismissed=true;
+    if(startCover)startCover.classList.add('is-hidden');
+    $('#loading').style.opacity=0;
   });
   vid.addEventListener('volumechange',()=>{if(!vid.muted&&vid.volume>0){needsSoundGesture=false;}});
-  document.addEventListener('visibilitychange',startPlayback);
+  document.addEventListener('visibilitychange',()=>{if(coverDismissed&&!started)startPlayback();});
   ['pointerdown','mousedown','touchstart','keydown'].forEach(evt=>{
     document.addEventListener(evt,e=>{
+      if(e.target&&e.target.closest&&e.target.closest('#startCover'))return;
       if(e.target&&e.target.closest&&e.target.closest('#btnSound')){needsSoundGesture=false;return;}
       if(needsSoundGesture)unlockSound(e);
-      else if(!started)startPlayback();
+      else if(coverDismissed&&!started)startPlayback();
     },true);
   });
   document.addEventListener('click',e=>{
+    if(e.target&&e.target.closest&&e.target.closest('#startCover'))return;
     if(performance.now()-justUnlockedAt<450){e.soundUnlocked=true;return;}
     if(e.target.closest('#btnSound')){needsSoundGesture=false;return;}
     if(needsSoundGesture)unlockSound(e);
-    else if(!started)startPlayback();
+    else if(coverDismissed&&!started)startPlayback();
   },true);
   let _vidRetry=0;
   vid.addEventListener('error',()=>{
@@ -642,13 +820,13 @@ function seekOriginal(t){vid.currentTime=(t-9+vid.duration)%vid.duration;}
       _vidRetry++;
       const sp=$('#loading span');
       if(sp)sp.textContent='视频重连中 ('+_vidRetry+'/3)…';
-      setTimeout(()=>{vid.src='video-start9.mp4?r='+Date.now();vid.load();startPlayback();},800*_vidRetry);
+      if(coverDismissed)$('#loading').style.opacity=1;
+      setTimeout(()=>{vid.src='video-start9.mp4?r='+Date.now();vid.load();if(coverDismissed)startPlayback();},800*_vidRetry);
     }else{
       const sp=$('#loading span');
       if(sp)sp.textContent='视频加载失败，请刷新重试';
     }
   });
-  startPlayback();
 })();
 
 /* ---------------- clock / progress ---------------- */
